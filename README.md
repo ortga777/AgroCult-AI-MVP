@@ -31,6 +31,8 @@ A primeira versão usa regras explícitas e auditáveis. Não é um modelo de ML
 - `GET /api/v1/parcels/{id}/analysis`
 - `GET /api/v1/parcels/{id}/risks`
 - `GET /api/v1/parcels/{id}/suitability`
+- `GET /api/v1/parcels/{id}/climate/history?days=365`
+- `GET /api/v1/parcels/{id}/planting-window?crop=maize&days=365`
 
 ## Exemplo
 
@@ -84,8 +86,8 @@ A arquitetura foi desenhada para adicionar dados históricos/climáticos e outra
 ## Próxima fase
 
 - persistência real em PostgreSQL/PostGIS;
-- histórico climático;
-- janelas de plantio;
+- histórico climático persistido;
+- janelas de plantio indicativas;
 - alertas persistentes;
 - integração do dashboard com a API;
 - validação com dados agrícolas reais de Angola;
