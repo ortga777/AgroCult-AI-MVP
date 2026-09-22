@@ -13,4 +13,10 @@ class ParcelModel(Base):
     longitude: Mapped[float] = mapped_column(Float, nullable=False)
     area_hectares: Mapped[float] = mapped_column(Float, nullable=False)
     crop: Mapped[str | None] = mapped_column(String(80), nullable=True)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), nullable=False)
+    soil_type: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    water_source: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        default=lambda: datetime.now(timezone.utc),
+        nullable=False,
+    )
