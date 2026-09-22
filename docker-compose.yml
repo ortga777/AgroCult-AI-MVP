@@ -1,0 +1,21 @@
+services:
+  api:
+    build: ./backend
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    depends_on:
+      - db
+  db:
+    image: postgis/postgis:16-3.4
+    environment:
+      POSTGRES_DB: agrocult
+      POSTGRES_USER: agrocult
+      POSTGRES_PASSWORD: agrocult
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+volumes:
+  postgres_data:
