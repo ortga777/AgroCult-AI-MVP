@@ -1,0 +1,8 @@
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+class Settings(BaseSettings):
+    database_url: str = "postgresql+psycopg://agrocult:agrocult@db:5432/agrocult"
+    open_meteo_base_url: str = "https://api.open-meteo.com"
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+
+settings = Settings()
