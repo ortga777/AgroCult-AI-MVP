@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import date, datetime
 from pydantic import BaseModel, Field
 
 class ParcelCreate(BaseModel):
@@ -40,3 +40,19 @@ class Analysis(BaseModel):
     generated_at: datetime
     risks: list[Risk]
     suitability: list[Suitability]
+
+class ClimateDaily(BaseModel):
+    day: date
+    temperature_min_c: float | None = None
+    temperature_mean_c: float | None = None
+    temperature_max_c: float | None = None
+    precipitation_mm: float | None = None
+    et0_mm: float | None = None
+
+class PlantingWindow(BaseModel):
+    crop: str
+    score: int
+    window_start: date | None = None
+    window_end: date | None = None
+    method: str
+    note: str
