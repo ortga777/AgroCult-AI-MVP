@@ -1,5 +1,5 @@
 from datetime import datetime, timezone
-from sqlalchemy import Float, String, DateTime
+from sqlalchemy import Float, String, DateTime, ForeignKey
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 class Base(DeclarativeBase):
@@ -15,6 +15,7 @@ class ParcelModel(Base):
     crop: Mapped[str | None] = mapped_column(String(80), nullable=True)
     soil_type: Mapped[str | None] = mapped_column(String(120), nullable=True)
     water_source: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    producer_id: Mapped[str | None] = mapped_column(ForeignKey("producers.id"), nullable=True, index=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         default=lambda: datetime.now(timezone.utc),
