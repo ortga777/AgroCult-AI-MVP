@@ -61,6 +61,10 @@ def create_production(payload: ProductionCycleCreate, db: Session = Depends(get_
     parcel = db.get(ParcelModel, payload.parcel_id)
     if not parcel:
         raise HTTPException(400, "Parcel not found")
+    if payload.status not in ALLOWED_STATUS:
+        raise HTTPException(400, "Invalid production status")
+    if payload.area_cultivated_hectares > parcel.area_hectares:
+        raise HTTPException(400, "Cultivated area cannot exceed parcel area")
     if payload.producer_id and not db.get(ProducerModel, payload.producer_id):
         raise HTTPException(400, "Producer not found")
     if payload.producer_id and parcel.producer_id and payload.producer_id != parcel.producer_id:
