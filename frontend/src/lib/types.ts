@@ -5,6 +5,29 @@ export type Parcel = {
   longitude: number;
   area_hectares: number;
   crop?: string | null;
+  soil_type?: string | null;
+  water_source?: string | null;
+  producer_id?: string | null;
+};
+
+export type ProductionCycle = {
+  id: string;
+  parcel_id: string;
+  producer_id?: string | null;
+  crop: string;
+  campaign?: string | null;
+  planting_date?: string | null;
+  expected_harvest_date?: string | null;
+  area_cultivated_hectares: number;
+  expected_quantity_kg?: number | null;
+  actual_quantity_kg?: number | null;
+  losses_kg?: number | null;
+  status: string;
+  notes?: string | null;
+  productivity_kg_per_hectare?: number | null;
+  loss_rate_percent?: number | null;
+  created_at: string;
+  updated_at: string;
 };
 
 export type Risk = {
