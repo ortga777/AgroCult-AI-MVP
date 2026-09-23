@@ -1,4 +1,4 @@
-import type { Analysis, ClimateDaily, Parcel, PlantingWindow, WeatherPoint } from "./types";
+import type { Analysis, ClimateDaily, Parcel, PlantingWindow, ProductionCycle, WeatherPoint } from "./types";
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8000/api/v1";
 
@@ -21,4 +21,6 @@ export const api = {
     request<ClimateDaily[]>("/parcels/" + id + "/climate/history?days=" + days),
   plantingWindow: (id: string, crop?: string, days = 365) =>
     request<PlantingWindow[]>("/parcels/" + id + "/planting-window?days=" + days + (crop ? "&crop=" + encodeURIComponent(crop) : "")),
+  listProduction: (parcelId?: string) =>
+    request<ProductionCycle[]>("/production" + (parcelId ? "?parcel_id=" + encodeURIComponent(parcelId) : "")),
 };
