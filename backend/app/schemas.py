@@ -1,6 +1,16 @@
 from datetime import date, datetime
 from pydantic import BaseModel, Field
 
+class ProducerCreate(BaseModel):
+    name: str = Field(min_length=2, max_length=160)
+    phone: str | None = Field(default=None, max_length=40)
+    province: str | None = Field(default=None, max_length=100)
+    municipality: str | None = Field(default=None, max_length=100)
+    producer_type: str = Field(default="individual", max_length=40)
+
+class Producer(ProducerCreate):
+    id: str
+
 class ParcelCreate(BaseModel):
     name: str = Field(min_length=2, max_length=120)
     latitude: float = Field(ge=-90, le=90)
@@ -9,6 +19,7 @@ class ParcelCreate(BaseModel):
     crop: str | None = None
     soil_type: str | None = None
     water_source: str | None = None
+    producer_id: str | None = None
 
 class Parcel(ParcelCreate):
     id: str
