@@ -24,6 +24,30 @@ class ParcelCreate(BaseModel):
 class Parcel(ParcelCreate):
     id: str
 
+class ProductionCycleCreate(BaseModel):
+    parcel_id: str
+    producer_id: str | None = None
+    crop: str = Field(min_length=2, max_length=80)
+    campaign: str | None = Field(default=None, max_length=100)
+    planting_date: date | None = None
+    expected_harvest_date: date | None = None
+    area_cultivated_hectares: float = Field(gt=0, le=100000)
+    expected_quantity_kg: float | None = Field(default=None, ge=0)
+    actual_quantity_kg: float | None = Field(default=None, ge=0)
+    losses_kg: float | None = Field(default=None, ge=0)
+    status: str = Field(default="planned", max_length=30)
+    notes: str | None = Field(default=None, max_length=1000)
+
+class ProductionCycle(ProductionCycleCreate):
+    id: str
+    productivity_kg_per_hectare: float | None = None
+    loss_rate_percent: float | None = None
+    created_at: datetime
+    updated_at: datetime
+
+class ProductionStatusUpdate(BaseModel):
+    status: str = Field(min_length=1, max_length=30)
+
 class WeatherPoint(BaseModel):
     time: datetime
     temperature_c: float | None = None
