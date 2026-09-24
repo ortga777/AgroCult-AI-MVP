@@ -76,7 +76,11 @@ def test_analysis_endpoint_returns_risks_and_suitability(db_session, monkeypatch
         return _forecast_payload()
 
     monkeypatch.setattr(analysis, "forecast", fake_forecast)
-    monkeypatch.setattr(analysis, "sync_climate_alerts", lambda db, parcel_id, data: None)
+    monkeypatch.setattr(
+        analysis,
+        "sync_climate_alerts",
+        lambda db, parcel_id, data: None,
+    )
 
     try:
         _create_test_parcel(db_session, parcel_id)
@@ -126,10 +130,10 @@ def test_planting_window_endpoint_persists_and_returns_crop_window(
         )
 
         assert len(result) == 1
-        assert result[0].crop == "maize"
-        assert result[0].score == 100
-        assert result[0].window_start == date(2026, 9, 20)
-        assert result[0].window_end == date(2026, 9, 21)
+        assert result[0]["crop"] == "maize"
+        assert result[0]["score"] == 100
+        assert result[0]["window_start"] == date(2026, 9, 20)
+        assert result[0]["window_end"] == date(2026, 9, 21)
         assert (
             db_session.query(ClimateDailyModel)
             .filter(ClimateDailyModel.parcel_id == parcel_id)
