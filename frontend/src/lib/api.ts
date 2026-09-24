@@ -1,4 +1,4 @@
-import type { Analysis, ClimateDaily, Parcel, PlantingWindow, ProductionCycle, WeatherPoint, Alert } from "./types";
+import type { Analysis, ClimateDaily, Parcel, PlantingWindow, ProductionCycle, WeatherPoint, Alert, ImpactSummary } from "./types";
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8000/api/v1";
 
@@ -28,6 +28,7 @@ export const api = {
       ...(parcelId ? { parcel_id: parcelId } : {}),
       ...(unreadOnly ? { unread_only: "true" } : {}),
     }).toString()),
+  impactSummary: () => request<ImpactSummary>("/impact/summary"),
   markAlertRead: (id: string) =>
     request<Alert>(`/alerts/${encodeURIComponent(id)}/read`, {
       method: "PATCH",
