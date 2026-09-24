@@ -192,7 +192,7 @@ function App() {
           <div className="card-head"><div><b>PLANTING WINDOW</b><span>Historical climate rule · {selected?.crop ?? "all crops"}</span></div><span className="live-badge">HISTORICAL</span></div>
           {planting.map(p => <div className="alert" key={p.crop}><div className="alert-dot"/><div><b>{p.crop}</b><span>{p.window_start && p.window_end ? p.window_start + " → " + p.window_end : "No indicative window found"}</span></div><time>{p.score}/100</time></div>)}{!planting.length && !loading && <div className="empty">No planting-window result available.</div>}
         </div>
-        <div className="card alert-card">
+        <div id="notification-center" className="card alert-card">
           <div className="card-head"><div><b>NOTIFICATION CENTER</b><span>{selected?.id ?? "—"} · persistent climate alerts</span></div><span className="live-badge">{unreadAlerts.length} UNREAD</span></div>
           <div className="alert-summary"><span>High <b>{alertCountByLevel("high")}</b></span><span>Moderate <b>{alertCountByLevel("moderate")}</b></span><span>Low <b>{alertCountByLevel("low")}</b></span></div>
           {alerts.slice(0, 5).map(a => <div className={"alert notification " + a.level} key={a.id}>
