@@ -12,7 +12,7 @@ class ParcelModel(Base):
     name: Mapped[str] = mapped_column(String(160), nullable=False)
     latitude: Mapped[float] = mapped_column(Float, nullable=False)
     longitude: Mapped[float] = mapped_column(Float, nullable=False)
-    location: Mapped[object] = mapped_column(Geometry(geometry_type="POINT", srid=4326, spatial_index=True), nullable=True)
+    location: Mapped[object] = mapped_column(Geometry(geometry_type="POINT", srid=4326), nullable=True)
     area_hectares: Mapped[float] = mapped_column(Float, nullable=False)
     crop: Mapped[str | None] = mapped_column(String(80), nullable=True)
     soil_type: Mapped[str | None] = mapped_column(String(120), nullable=True)
