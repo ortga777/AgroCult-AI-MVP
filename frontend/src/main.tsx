@@ -4,7 +4,7 @@ import { LayoutDashboard, Map, CloudSun, Bell, Leaf, Droplets, Thermometer, Wind
 import { MapContainer, Marker, Popup, TileLayer, useMap } from "react-leaflet";
 import L from "leaflet";
 import { api } from "./lib/api";
-import type { Analysis, Parcel, PlantingWindow, ProductionCycle, WeatherPoint, Alert } from "./lib/types";
+import type { Analysis, Parcel, PlantingWindow, ProductionCycle, WeatherPoint, Alert, ImpactSummary } from "./lib/types";
 import "leaflet/dist/leaflet.css";
 import "./styles.css";
 
@@ -33,6 +33,7 @@ function App() {
   const [planting, setPlanting] = useState<PlantingWindow[]>([]);
   const [production, setProduction] = useState<ProductionCycle[]>([]);
   const [alerts, setAlerts] = useState<Alert[]>([]);
+  const [impact, setImpact] = useState<ImpactSummary | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -42,13 +43,13 @@ function App() {
       api.weather(p.id),
       api.plantingWindow(p.id, p.crop ?? undefined),
       api.listProduction(p.id),
-      api.listAlerts(p.id),
     ]);
     setAnalysis(a);
     setWeather(w.points);
     setPlanting(pw);
     setProduction(prod);
     setAlerts(await api.listAlerts(p.id));
+    setImpact(await api.impactSummary());
   };
 
   const load = async () => {
@@ -182,7 +183,22 @@ function App() {
         </div>
       </section>
 
-      <footer>AgroCult AI · MVP 0.8 · Open-data decision support, not autonomous agronomic advice.</footer>
+
+      <section className="card impact-card">
+        <div className="card-head"><div><b>IMPACT DASHBOARD</b><span>Operational indicators calculated from Angola Cultiva data</span></div><span className="live-badge">MEASURABLE</span></div>
+        <div className="impact-grid">
+          <div><Leaf/><strong>{impact ? impact.hectares_activated.toFixed(1) + " ha" : "—"}</strong><span>Hectares activated</span></div>
+          <div><Wheat/><strong>{impact ? impact.production_kg.toLocaleString() + " kg" : "—"}</strong><span>Production recorded</span></div>
+          <div><Activity/><strong>{impact ? impact.commercialized_kg.toLocaleString() + " kg" : "—"}</strong><span>Commercialized</span></div>
+          <div><strong>{impact ? impact.sales_value.toLocaleString() : "—"}</strong><span>Sales value</span></div>
+          <div><strong>{impact ? impact.producers : "—"}</strong><span>Producers</span></div>
+          <div><strong>{impact ? impact.buyers : "—"}</strong><span>Buyers</span></div>
+          <div><strong>{impact ? impact.completed_sales : "—"}</strong><span>Completed sales</span></div>
+          <div><strong>{impact ? impact.logistics_loss_kg.toLocaleString() + " kg" : "—"}</strong><span>Logistics losses</span></div>
+        </div>
+      </section>
+
+      <footer>AgroCult AI · MVP 0.9 · Open-data decision support, not autonomous agronomic advice.</footer>
     </main>
   </div>;
 }
