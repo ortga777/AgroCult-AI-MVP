@@ -150,3 +150,20 @@ class MarketDemandCreate(BaseModel):
 class MarketDemand(MarketDemandCreate):
     id: str
     created_at: datetime
+
+
+class MarketOfferCreate(BaseModel):
+    demand_id: str
+    production_id: str
+    quantity_kg: float = Field(gt=0)
+    price_per_kg: float | None = Field(default=None, ge=0)
+    status: str = Field(default="pending", max_length=30)
+    note: str | None = Field(default=None, max_length=2000)
+
+class MarketOffer(MarketOfferCreate):
+    id: str
+    created_at: datetime
+    updated_at: datetime
+
+class MarketOfferStatusUpdate(BaseModel):
+    status: str = Field(min_length=1, max_length=30)
