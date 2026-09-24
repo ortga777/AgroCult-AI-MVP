@@ -4,7 +4,7 @@ import { LayoutDashboard, Map, CloudSun, Bell, Leaf, Droplets, Thermometer, Wind
 import { MapContainer, Marker, Popup, TileLayer, useMap } from "react-leaflet";
 import L from "leaflet";
 import { api } from "./lib/api";
-import type { Analysis, Parcel, PlantingWindow, ProductionCycle, WeatherPoint } from "./lib/types";
+import type { Analysis, Parcel, PlantingWindow, ProductionCycle, WeatherPoint, Alert } from "./lib/types";
 import "leaflet/dist/leaflet.css";
 import "./styles.css";
 
@@ -32,6 +32,7 @@ function App() {
   const [weather, setWeather] = useState<WeatherPoint[]>([]);
   const [planting, setPlanting] = useState<PlantingWindow[]>([]);
   const [production, setProduction] = useState<ProductionCycle[]>([]);
+  const [alerts, setAlerts] = useState<Alert[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -41,11 +42,13 @@ function App() {
       api.weather(p.id),
       api.plantingWindow(p.id, p.crop ?? undefined),
       api.listProduction(p.id),
+      api.listAlerts(p.id),
     ]);
     setAnalysis(a);
     setWeather(w.points);
     setPlanting(pw);
     setProduction(prod);
+    setAlerts(await api.listAlerts(p.id));
   };
 
   const load = async () => {
@@ -94,6 +97,8 @@ function App() {
   const rain24 = next24.reduce((s, p) => s + (p.precipitation_mm ?? 0), 0);
   const windMax = next24.reduce((m, p) => Math.max(m, p.wind_kmh ?? 0), 0);
   const activeProduction = production.find(p => p.status !== "closed") ?? production[0];
+  const unreadAlerts = alerts.filter(a => a.status === "unread");
+  const alertCountByLevel = (level: string) => alerts.filter(a => a.level === level && a.status === "unread").length;
 
   return <div className="app">
     <aside>
@@ -115,7 +120,7 @@ function App() {
           [String(parcels.length), "Parcels monitored"],
           [totalArea.toFixed(1) + " ha", "Area registered"],
           [totalCultivated.toFixed(1) + " ha", "Area in production"],
-          [String(risks.length).padStart(2, "0"), "Active climate signals"],
+          [String(unreadAlerts.length).padStart(2, "0"), "Unread alerts"],
         ].map(x => <div className="stat" key={x[1]}><strong>{x[0]}</strong><span>{x[1]}</span></div>)}
       </section>
 
@@ -167,12 +172,17 @@ function App() {
           {planting.map(p => <div className="alert" key={p.crop}><div className="alert-dot"/><div><b>{p.crop}</b><span>{p.window_start && p.window_end ? p.window_start + " → " + p.window_end : "No indicative window found"}</span></div><time>{p.score}/100</time></div>)}{!planting.length && !loading && <div className="empty">No planting-window result available.</div>}
         </div>
         <div className="card alert-card">
-          <div className="card-head"><div><b>CLIMATE SIGNALS</b><span>Current parcel · transparent rules</span></div><span className="live-badge">LIVE</span></div>
-          {risks.slice(0, 4).map(r => <div className="alert" key={r.type}><div className="alert-dot"/><div><b>{r.title}</b><span>{r.message}</span></div><time>{r.level}</time></div>)}{!risks.length && !loading && <div className="empty">No active climate signals.</div>}
+          <div className="card-head"><div><b>NOTIFICATION CENTER</b><span>{selected?.id ?? "—"} · persistent climate alerts</span></div><span className="live-badge">{unreadAlerts.length} UNREAD</span></div>
+          <div className="alert-summary"><span>High <b>{alertCountByLevel("high")}</b></span><span>Moderate <b>{alertCountByLevel("moderate")}</b></span><span>Low <b>{alertCountByLevel("low")}</b></span></div>
+          {alerts.slice(0, 5).map(a => <div className={"alert notification " + a.level} key={a.id}>
+            <div className="alert-dot"/>
+            <div><b>{a.title}</b><span>{a.message}</span><small>{new Date(a.created_at).toLocaleString()}</small></div>
+            {a.status === "unread" ? <button className="read-btn" onClick={async () => { await api.markAlertRead(a.id); setAlerts(await api.listAlerts(selected?.id)); }}>Mark read</button> : <time>read</time>}
+          </div>)}{!alerts.length && !loading && <div className="empty"><Bell size={18}/>No persistent alerts for this parcel.</div>}
         </div>
       </section>
 
-      <footer>AgroCult AI · MVP 0.6 · Open-data decision support, not autonomous agronomic advice.</footer>
+      <footer>AgroCult AI · MVP 0.8 · Open-data decision support, not autonomous agronomic advice.</footer>
     </main>
   </div>;
 }
