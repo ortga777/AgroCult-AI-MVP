@@ -52,3 +52,43 @@ def create_demand(payload: MarketDemandCreate, db: Session = Depends(get_db)):
     db.commit()
     db.refresh(x)
     return demand_schema(x)
+
+
+@router.get("/matches", response_model=list[dict])
+def list_matches(crop: str | None = None, min_quantity_kg: float = 0, db: Session = Depends(get_db)):
+    """Return open buyer demands that can be matched to harvested production."""
+    from app.models.production import ProductionCycleModel
+    q = db.query(ProductionCycleModel).filter(
+        ProductionCycleModel.status.in_({"harvested", "closed"}),
+        ProductionCycleModel.actual_quantity_kg.isnot(None),
+    )
+    if crop:
+        q = q.filter(ProductionCycleModel.crop == crop)
+    productions = q.all()
+    demands_q = db.query(MarketDemandModel).filter(MarketDemandModel.status == "open")
+    if crop:
+        demands_q = demands_q.filter(MarketDemandModel.crop == crop)
+    demands = demands_q.all()
+    matches = []
+    for p in productions:
+        available = max((p.actual_quantity_kg or 0) - (p.losses_kg or 0), 0)
+        if available < min_quantity_kg:
+            continue
+        for d in demands:
+            if d.crop.strip().lower() != p.crop.strip().lower():
+                continue
+            if d.quantity_kg <= 0:
+                continue
+            matches.append({
+                "production_id": p.id,
+                "buyer_id": d.buyer_id,
+                "demand_id": d.id,
+                "crop": p.crop,
+                "available_quantity_kg": round(available, 2),
+                "demand_quantity_kg": round(d.quantity_kg, 2),
+                "match_quantity_kg": round(min(available, d.quantity_kg), 2),
+                "target_price_per_kg": d.target_price_per_kg,
+                "delivery_location": d.delivery_location,
+                "match_reason": "crop_match",
+            })
+    return matches
