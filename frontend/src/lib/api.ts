@@ -28,9 +28,11 @@ export const api = {
       ...(parcelId ? { parcel_id: parcelId } : {}),
       ...(unreadOnly ? { unread_only: "true" } : {}),
     }).toString()),
+  refreshAlerts: (parcelId: string) =>
+    request<Alert[]>("/alerts/" + encodeURIComponent(parcelId) + "/refresh", { method: "POST" }),
   impactSummary: () => request<ImpactSummary>("/impact/summary"),
   markAlertRead: (id: string) =>
-    request<Alert>(`/alerts/${encodeURIComponent(id)}/read`, {
+    request<Alert>("/alerts/" + encodeURIComponent(id) + "/read", {
       method: "PATCH",
       body: JSON.stringify({ status: "read" }),
     }),
