@@ -4,3 +4,5 @@ from app.models.producer import ProducerModel
 from app.models.production import ProductionCycleModel
 from app.models.irrigation import IrrigationModel
 from app.models.alert import AlertModel
+
+from app.models.market import BuyerModel, MarketDemandModel
