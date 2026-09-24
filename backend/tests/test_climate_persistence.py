@@ -92,3 +92,66 @@ def test_climate_daily_rejects_duplicate_parcel_day(db_session):
                 db_session.flush()
     finally:
         _cleanup(db_session, parcel_id)
+
+
+def test_historical_climate_endpoint_updates_existing_day(db_session, monkeypatch):
+    from app.api import analysis
+
+    parcel_id = "TEST-CLIMATE-003"
+    payloads = [
+        {
+            "daily": {
+                "time": ["2026-09-22"],
+                "temperature_2m_min": [20.0],
+                "temperature_2m_mean": [24.0],
+                "temperature_2m_max": [29.0],
+                "precipitation_sum": [2.5],
+                "et0_fao_evapotranspiration": [4.1],
+            }
+        },
+        {
+            "daily": {
+                "time": ["2026-09-22"],
+                "temperature_2m_min": [21.0],
+                "temperature_2m_mean": [25.0],
+                "temperature_2m_max": [30.0],
+                "precipitation_sum": [7.5],
+                "et0_fao_evapotranspiration": [4.8],
+            }
+        },
+    ]
+
+    async def fake_fetch_history(latitude, longitude, days):
+        return payloads.pop(0)
+
+    monkeypatch.setattr(analysis, "fetch_history", fake_fetch_history)
+
+    try:
+        _create_test_parcel(db_session, parcel_id)
+
+        first = __import__("asyncio").run(
+            analysis.parcel_climate_history(parcel_id, 365, db_session)
+        )
+        second = __import__("asyncio").run(
+            analysis.parcel_climate_history(parcel_id, 365, db_session)
+        )
+
+        assert first[0].precipitation_mm == 2.5
+        assert second[0].precipitation_mm == 7.5
+
+        rows = (
+            db_session.query(ClimateDailyModel)
+            .filter(
+                ClimateDailyModel.parcel_id == parcel_id,
+                ClimateDailyModel.day == date(2026, 9, 22),
+            )
+            .all()
+        )
+        assert len(rows) == 1
+        assert rows[0].temperature_min_c == 21.0
+        assert rows[0].temperature_max_c == 30.0
+        assert rows[0].precipitation_mm == 7.5
+        assert rows[0].et0_mm == 4.8
+        assert rows[0].source == "Open-Meteo Historical Weather API"
+    finally:
+        _cleanup(db_session, parcel_id)
