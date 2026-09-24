@@ -9,6 +9,7 @@ from app.ai.planting import estimate_planting_windows
 from app.schemas import Analysis, ClimateDaily, PlantingWindow, WeatherPoint
 from app.services.open_meteo import forecast
 from app.services.historical_climate import fetch_history
+from app.services.alert_engine import sync_climate_alerts
 
 router = APIRouter(prefix="/parcels", tags=["climate-ai"])
 
@@ -50,6 +51,7 @@ async def parcel_weather(parcel_id: str, db: Session = Depends(get_db)):
 async def parcel_analysis(parcel_id: str, db: Session = Depends(get_db)):
     parcel = get_parcel(parcel_id, db)
     data = await forecast(parcel.latitude, parcel.longitude)
+    sync_climate_alerts(db, parcel.id, data)
     return Analysis(
         parcel_id=parcel.id,
         source="Open-Meteo + AgroCult transparent rules",
