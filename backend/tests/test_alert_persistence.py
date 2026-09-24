@@ -121,3 +121,31 @@ def test_alert_api_lists_filters_and_marks_read(db_session):
     finally:
         app.dependency_overrides.pop(get_db, None)
         _cleanup(db_session, parcel_id)
+
+
+def test_create_alert_allows_same_condition_in_a_new_occurrence_window(db_session):
+    parcel_id = "TEST-ALERT-004"
+    try:
+        _create_test_parcel(db_session, parcel_id)
+        first = create_alert(
+            db=db_session, parcel_id=parcel_id, alert_type="heat",
+            level="moderate", title="Elevated temperature signal",
+            message="First occurrence.", occurrence_key="2026-09-24",
+        )
+        repeat = create_alert(
+            db=db_session, parcel_id=parcel_id, alert_type="heat",
+            level="moderate", title="Elevated temperature signal",
+            message="Same occurrence.", occurrence_key="2026-09-24",
+        )
+        next_window = create_alert(
+            db=db_session, parcel_id=parcel_id, alert_type="heat",
+            level="moderate", title="Elevated temperature signal",
+            message="New occurrence.", occurrence_key="2026-09-25",
+        )
+        assert first.id == repeat.id
+        assert next_window.id != first.id
+        assert db_session.query(AlertModel).filter(
+            AlertModel.parcel_id == parcel_id
+        ).count() == 2
+    finally:
+        _cleanup(db_session, parcel_id)
