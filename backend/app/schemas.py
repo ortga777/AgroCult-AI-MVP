@@ -226,3 +226,21 @@ class Logistics(BaseModel):
 
 class LogisticsStatusUpdate(BaseModel):
     status: str = Field(min_length=1, max_length=30)
+
+class ImpactSummary(BaseModel):
+    period: str
+    hectares_activated: float
+    producers: int
+    youth_producers: int
+    women_producers: int
+    production_kg: float
+    commercialized_kg: float
+    sales_value: float
+    logistics_loss_kg: float
+    buyers: int
+    completed_sales: int
+    calculated_at: datetime
+
+class ImpactSnapshot(ImpactSummary):
+    id: str
+    created_at: datetime
