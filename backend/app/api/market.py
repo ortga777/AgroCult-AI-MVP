@@ -3,6 +3,8 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from app.db import get_db
 from app.models.market import BuyerModel, MarketDemandModel
+from app.models.offer import OfferModel
+from app.models.production import ProductionCycleModel
 from app.schemas import Buyer, BuyerCreate, MarketDemand, MarketDemandCreate, MarketOffer, MarketOfferCreate, MarketOfferStatusUpdate
 
 router = APIRouter(prefix="/market", tags=["market"])
@@ -96,8 +98,6 @@ def list_matches(crop: str | None = None, min_quantity_kg: float = 0, db: Sessio
 def offer_schema(x: OfferModel) -> MarketOffer:
     return MarketOffer(id=x.id, demand_id=x.demand_id, production_id=x.production_id, quantity_kg=x.quantity_kg, price_per_kg=x.price_per_kg, status=x.status, note=x.note, created_at=x.created_at, updated_at=x.updated_at)
 
-from app.models.production import ProductionCycleModel
-from app.models.market import OfferModel
 
 @router.get("/offers", response_model=list[MarketOffer])
 def list_offers(demand_id: str | None = None, production_id: str | None = None, db: Session = Depends(get_db)):
