@@ -125,3 +125,28 @@ class PlantingWindow(BaseModel):
     window_end: date | None = None
     method: str
     note: str
+
+
+class BuyerCreate(BaseModel):
+    name: str = Field(min_length=2, max_length=160)
+    phone: str | None = Field(default=None, max_length=40)
+    province: str | None = Field(default=None, max_length=100)
+    municipality: str | None = Field(default=None, max_length=100)
+    buyer_type: str = Field(default="business", max_length=40)
+
+class Buyer(BuyerCreate):
+    id: str
+    created_at: datetime
+
+class MarketDemandCreate(BaseModel):
+    buyer_id: str
+    crop: str = Field(min_length=2, max_length=80)
+    quantity_kg: float = Field(gt=0)
+    target_price_per_kg: float | None = Field(default=None, ge=0)
+    delivery_location: str | None = Field(default=None, max_length=200)
+    status: str = Field(default="open", max_length=30)
+    notes: str | None = Field(default=None, max_length=2000)
+
+class MarketDemand(MarketDemandCreate):
+    id: str
+    created_at: datetime
