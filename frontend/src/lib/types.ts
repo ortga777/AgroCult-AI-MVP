@@ -79,3 +79,17 @@ export type PlantingWindow = {
   method: string;
   note: string;
 };
+
+export type Alert = {
+  id: string;
+  parcel_id: string;
+  alert_type: string;
+  level: string;
+  title: string;
+  message: string;
+  source: string;
+  evidence: Record<string, unknown>;
+  status: "read" | "unread";
+  created_at: string;
+  valid_until?: string | null;
+};
