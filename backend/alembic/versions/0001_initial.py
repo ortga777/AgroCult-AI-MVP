@@ -7,6 +7,8 @@ branch_labels = None
 depends_on = None
 
 def upgrade() -> None:
+    # The PostGIS extension must exist before SQLAlchemy creates Geometry columns.
+    op.execute("CREATE EXTENSION IF NOT EXISTS postgis")
     from app.models.parcel import Base
     import app.models  # noqa: F401
     Base.metadata.create_all(bind=op.get_bind())
