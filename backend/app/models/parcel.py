@@ -1,5 +1,5 @@
 from datetime import datetime, timezone
-from sqlalchemy import Float, String, DateTime, ForeignKey
+from sqlalchemy import Float, String, DateTime, ForeignKey, Index
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 from geoalchemy2 import Geometry
 
@@ -8,6 +8,7 @@ class Base(DeclarativeBase):
 
 class ParcelModel(Base):
     __tablename__ = "parcels"
+    __table_args__ = (Index("ix_parcels_location_gist", "location", postgresql_using="gist"),)
     id: Mapped[str] = mapped_column(String(32), primary_key=True)
     name: Mapped[str] = mapped_column(String(160), nullable=False)
     latitude: Mapped[float] = mapped_column(Float, nullable=False)
