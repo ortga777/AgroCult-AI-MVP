@@ -99,12 +99,32 @@ function App() {
   const windMax = next24.reduce((m, p) => Math.max(m, p.wind_kmh ?? 0), 0);
   const activeProduction = production.find(p => p.status !== "closed") ?? production[0];
   const unreadAlerts = alerts.filter(a => a.status === "unread");
+
+  useEffect(() => {
+    if (!selected) return;
+    const refreshAlerts = async () => {
+      try {
+        setAlerts(await api.listAlerts(selected.id));
+      } catch {
+        // Keep the current notification state if the background refresh fails.
+      }
+    };
+    const timer = window.setInterval(refreshAlerts, 60000);
+    return () => window.clearInterval(timer);
+  }, [selected]);
   const alertCountByLevel = (level: string) => alerts.filter(a => a.level === level && a.status === "unread").length;
 
   return <div className="app">
     <aside>
       <div className="brand"><div className="mark"><Leaf size={19}/></div><div><b>AGROCULT</b><span>AI / AGRICULTURAL INTELLIGENCE</span></div></div>
-      <nav>{[[LayoutDashboard, "Overview"], [Map, "Parcels"], [Wheat, "Production"], [CloudSun, "Climate"], [Activity, "AI Analysis"], [Bell, "Alerts"]].map(([I, t], i) => <div className={i === 0 ? "nav active" : "nav"} key={String(t)}><I size={18}/>{String(t)}</div>)}</nav>
+      <nav>{[[LayoutDashboard, "Overview"], [Map, "Parcels"], [Wheat, "Production"], [CloudSun, "Climate"], [Activity, "AI Analysis"], [Bell, "Alerts"]].map(([I, t], i) => <div
+          className={i === 0 ? "nav active" : "nav"}
+          key={String(t)}
+          onClick={() => t === "Alerts" && document.getElementById("notification-center")?.scrollIntoView({ behavior: "smooth", block: "start" })}
+          role={t === "Alerts" ? "button" : undefined}
+          tabIndex={t === "Alerts" ? 0 : undefined}
+          onKeyDown={e => { if (t === "Alerts" && (e.key === "Enter" || e.key === " ")) document.getElementById("notification-center")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}
+        ><I size={18}/>{String(t)}{t === "Alerts" && unreadAlerts.length > 0 ? <span className="nav-count">{unreadAlerts.length}</span> : null}</div>)}</nav>
       <div className="sidebar-foot">ANGOLA CULTIVA<br/><small>Decision support platform</small></div>
     </aside>
 
