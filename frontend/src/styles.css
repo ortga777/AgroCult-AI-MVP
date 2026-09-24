@@ -8,3 +8,5 @@
 .notification small{display:block;opacity:.5;margin-top:5px}
 .read-btn{border:1px solid rgba(255,255,255,.12);background:transparent;color:inherit;border-radius:7px;padding:6px 8px;font-size:10px;cursor:pointer}
 .read-btn:hover{background:rgba(255,255,255,.06)}
+
+.impact-card{margin-bottom:14px}.impact-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}.impact-grid>div{border:1px solid #e7ebe8;border-radius:8px;padding:13px}.impact-grid svg{width:15px;color:#5c8067;margin-bottom:8px}.impact-grid strong{display:block;font-size:16px;letter-spacing:-.02em}.impact-grid span{display:block;font-size:9px;color:#87918c;margin-top:4px}@media(max-width:950px){.impact-grid{grid-template-columns:repeat(2,1fr)}}
