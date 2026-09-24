@@ -10,3 +10,5 @@ from app.models.market import BuyerModel, MarketDemandModel
 from app.models.offer import OfferModel
 
 from app.models.sale import SaleModel
+
+from app.models.logistics import LogisticsModel
