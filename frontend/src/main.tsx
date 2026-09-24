@@ -104,6 +104,7 @@ function App() {
     if (!selected) return;
     const refreshAlerts = async () => {
       try {
+        await api.refreshAlerts(selected.id);
         setAlerts(await api.listAlerts(selected.id));
       } catch {
         // Keep the current notification state if the background refresh fails.
