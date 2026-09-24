@@ -48,6 +48,24 @@ class ProductionCycle(ProductionCycleCreate):
 class ProductionStatusUpdate(BaseModel):
     status: str = Field(min_length=1, max_length=30)
 
+class IrrigationCreate(BaseModel):
+    parcel_id: str
+    water_source: str | None = Field(default=None, max_length=120)
+    system_type: str | None = Field(default=None, max_length=80)
+    available_liters_day: float | None = Field(default=None, ge=0)
+    required_liters_day: float | None = Field(default=None, ge=0)
+    storage_liters: float | None = Field(default=None, ge=0)
+    area_served_hectares: float = Field(gt=0, le=100000)
+    active: bool = True
+    notes: str | None = Field(default=None, max_length=1000)
+
+class Irrigation(IrrigationCreate):
+    id: str
+    water_balance_percent: float | None = None
+    status: str
+    created_at: datetime
+    updated_at: datetime
+
 class WeatherPoint(BaseModel):
     time: datetime
     temperature_c: float | None = None
