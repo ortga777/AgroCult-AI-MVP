@@ -7,6 +7,7 @@ from app.api.production import router as production_router
 from app.api.irrigation import router as irrigation_router
 from app.api.alerts import router as alerts_router
 from app.api.market import router as market_router
+from app.api.sales import router as sales_router
 from app.db import init_db
 
 app = FastAPI(title="AgroCult AI", version="0.9.0", description="Open-data agricultural decision support for Angola.")
@@ -33,3 +34,4 @@ app.include_router(production_router, prefix="/api/v1")
 app.include_router(irrigation_router, prefix="/api/v1")
 app.include_router(alerts_router, prefix="/api/v1")
 app.include_router(market_router, prefix="/api/v1")
+app.include_router(sales_router, prefix="/api/v1")
