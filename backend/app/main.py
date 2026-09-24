@@ -4,9 +4,10 @@ from app.api.parcels import router as parcels_router
 from app.api.analysis import router as analysis_router
 from app.api.producers import router as producers_router
 from app.api.production import router as production_router
+from app.api.irrigation import router as irrigation_router
 from app.db import init_db
 
-app = FastAPI(title="AgroCult AI", version="0.6.0", description="Open-data agricultural decision support for Angola.")
+app = FastAPI(title="AgroCult AI", version="0.7.0", description="Open-data agricultural decision support for Angola.")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
@@ -27,3 +28,4 @@ app.include_router(parcels_router, prefix="/api/v1")
 app.include_router(analysis_router, prefix="/api/v1")
 app.include_router(producers_router, prefix="/api/v1")
 app.include_router(production_router, prefix="/api/v1")
+app.include_router(irrigation_router, prefix="/api/v1")
