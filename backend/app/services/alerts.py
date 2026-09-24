@@ -1,12 +1,22 @@
 import hashlib
 import json
 from datetime import datetime, timezone
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 from app.models.alert import AlertModel
 
-def fingerprint(parcel_id: str, alert_type: str, level: str, title: str) -> str:
-    raw = "|".join([parcel_id, alert_type, level, title])
+
+def fingerprint(
+    parcel_id: str,
+    alert_type: str,
+    level: str,
+    title: str,
+    occurrence_key: str | None = None,
+) -> str:
+    key = occurrence_key or datetime.now(timezone.utc).date().isoformat()
+    raw = "|".join([parcel_id, alert_type, level, title, key])
     return hashlib.sha256(raw.encode()).hexdigest()[:64]
+
 
 def create_alert(
     db: Session,
@@ -18,11 +28,21 @@ def create_alert(
     evidence: dict | None = None,
     source: str = "agrocult-ai",
     valid_until: datetime | None = None,
+    occurrence_key: str | None = None,
 ) -> AlertModel:
-    fp = fingerprint(parcel_id, alert_type, level, title)
+    fp = fingerprint(parcel_id, alert_type, level, title, occurrence_key)
     existing = db.query(AlertModel).filter(AlertModel.fingerprint == fp).first()
     if existing:
+        if evidence is not None:
+            existing.evidence_json = json.dumps(evidence, ensure_ascii=False)
+        existing.message = message
+        existing.source = source
+        if valid_until is not None:
+            existing.valid_until = valid_until
+        db.commit()
+        db.refresh(existing)
         return existing
+
     alert = AlertModel(
         id=f"AL-{hashlib.sha1(fp.encode()).hexdigest()[:8].upper()}",
         parcel_id=parcel_id,
@@ -37,9 +57,17 @@ def create_alert(
         valid_until=valid_until,
     )
     db.add(alert)
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        existing = db.query(AlertModel).filter(AlertModel.fingerprint == fp).first()
+        if existing:
+            return existing
+        raise
     db.refresh(alert)
     return alert
+
 
 def active_unread(db: Session, parcel_id: str | None = None) -> list[AlertModel]:
     query = db.query(AlertModel).filter(AlertModel.status == "unread")
