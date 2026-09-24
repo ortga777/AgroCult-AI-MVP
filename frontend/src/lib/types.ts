@@ -93,3 +93,19 @@ export type Alert = {
   created_at: string;
   valid_until?: string | null;
 };
+
+
+export type ImpactSummary = {
+  period: string;
+  hectares_activated: number;
+  producers: number;
+  youth_producers: number;
+  women_producers: number;
+  production_kg: number;
+  commercialized_kg: number;
+  sales_value: number;
+  logistics_loss_kg: number;
+  buyers: number;
+  completed_sales: number;
+  calculated_at: string;
+};
