@@ -66,6 +66,22 @@ class Irrigation(IrrigationCreate):
     created_at: datetime
     updated_at: datetime
 
+class Alert(BaseModel):
+    id: str
+    parcel_id: str
+    alert_type: str
+    level: str
+    title: str
+    message: str
+    source: str
+    evidence: dict
+    status: str
+    created_at: datetime
+    valid_until: datetime | None = None
+
+class AlertStatusUpdate(BaseModel):
+    status: str = Field(min_length=1, max_length=20)
+
 class WeatherPoint(BaseModel):
     time: datetime
     temperature_c: float | None = None
