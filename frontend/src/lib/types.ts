@@ -109,3 +109,10 @@ export type ImpactSummary = {
   completed_sales: number;
   calculated_at: string;
 };
+
+
+export type Buyer = { id:string; name:string; phone?:string|null; province?:string|null; municipality?:string|null; buyer_type:string; created_at:string };
+export type MarketDemand = { id:string; buyer_id:string; crop:string; quantity_kg:number; target_price_per_kg?:number|null; delivery_location?:string|null; status:string; notes?:string|null; created_at:string };
+export type MarketOffer = { id:string; demand_id:string; production_id:string; quantity_kg:number; price_per_kg?:number|null; status:string; note?:string|null; created_at:string; updated_at:string };
+export type Sale = { id:string; offer_id:string; quantity_kg:number; price_per_kg:number; total_value:number; status:string; delivery_status:string; notes?:string|null; created_at:string; updated_at:string };
+export type Logistics = { id:string; sale_id:string; pickup_location?:string|null; delivery_location?:string|null; distance_km?:number|null; transport_cost?:number|null; quantity_kg:number; delivered_quantity_kg?:number|null; loss_quantity_kg:number; loss_rate_percent:number; status:string; tracking_reference?:string|null; notes?:string|null; active:boolean; created_at:string; updated_at:string };
