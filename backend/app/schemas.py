@@ -167,3 +167,28 @@ class MarketOffer(MarketOfferCreate):
 
 class MarketOfferStatusUpdate(BaseModel):
     status: str = Field(min_length=1, max_length=30)
+
+
+class SaleCreate(BaseModel):
+    offer_id: str
+    quantity_kg: float = Field(gt=0)
+    price_per_kg: float = Field(ge=0)
+    status: str = Field(default="agreed", max_length=30)
+    delivery_status: str = Field(default="pending", max_length=30)
+    notes: str | None = Field(default=None, max_length=2000)
+
+class Sale(BaseModel):
+    id: str
+    offer_id: str
+    quantity_kg: float
+    price_per_kg: float
+    total_value: float
+    status: str
+    delivery_status: str
+    notes: str | None
+    created_at: datetime
+    updated_at: datetime
+
+class SaleStatusUpdate(BaseModel):
+    status: str | None = Field(default=None, max_length=30)
+    delivery_status: str | None = Field(default=None, max_length=30)
