@@ -192,3 +192,37 @@ class Sale(BaseModel):
 class SaleStatusUpdate(BaseModel):
     status: str | None = Field(default=None, max_length=30)
     delivery_status: str | None = Field(default=None, max_length=30)
+
+class LogisticsCreate(BaseModel):
+    sale_id: str
+    pickup_location: str | None = Field(default=None, max_length=240)
+    delivery_location: str | None = Field(default=None, max_length=240)
+    distance_km: float | None = Field(default=None, ge=0)
+    transport_cost: float | None = Field(default=None, ge=0)
+    quantity_kg: float = Field(gt=0)
+    delivered_quantity_kg: float | None = Field(default=None, ge=0)
+    loss_quantity_kg: float = Field(default=0, ge=0)
+    status: str = Field(default="planned", max_length=30)
+    tracking_reference: str | None = Field(default=None, max_length=80)
+    notes: str | None = Field(default=None, max_length=2000)
+
+class Logistics(BaseModel):
+    id: str
+    sale_id: str
+    pickup_location: str | None
+    delivery_location: str | None
+    distance_km: float | None
+    transport_cost: float | None
+    quantity_kg: float
+    delivered_quantity_kg: float | None
+    loss_quantity_kg: float
+    loss_rate_percent: float
+    status: str
+    tracking_reference: str | None
+    notes: str | None
+    active: bool
+    created_at: datetime
+    updated_at: datetime
+
+class LogisticsStatusUpdate(BaseModel):
+    status: str = Field(min_length=1, max_length=30)
