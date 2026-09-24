@@ -1,3 +1,5 @@
+from datetime import date
+
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 from app.db import get_db
@@ -89,9 +91,13 @@ async def parcel_climate_history(
             "et0_mm": et0,
         })
     for row in rows:
+        day = date.fromisoformat(row["day"])
         existing = (
             db.query(ClimateDailyModel)
-            .filter(ClimateDailyModel.parcel_id == parcel.id, ClimateDailyModel.day == row["day"])
+            .filter(
+                ClimateDailyModel.parcel_id == parcel.id,
+                ClimateDailyModel.day == day,
+            )
             .one_or_none()
         )
         if existing:
@@ -102,7 +108,7 @@ async def parcel_climate_history(
         else:
             db.add(ClimateDailyModel(
                 parcel_id=parcel.id,
-                day=row["day"],
+                day=day,
                 temperature_min_c=row["temperature_min_c"],
                 temperature_mean_c=row["temperature_mean_c"],
                 temperature_max_c=row["temperature_max_c"],
