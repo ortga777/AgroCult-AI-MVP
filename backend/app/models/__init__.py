@@ -6,3 +6,5 @@ from app.models.irrigation import IrrigationModel
 from app.models.alert import AlertModel
 
 from app.models.market import BuyerModel, MarketDemandModel
+
+from app.models.offer import OfferModel
