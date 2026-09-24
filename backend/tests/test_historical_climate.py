@@ -1,3 +1,5 @@
+import asyncio
+
 import pytest
 
 from app.services import historical_climate
@@ -30,12 +32,11 @@ class FakeClient:
         return self.response
 
 
-@pytest.mark.asyncio
-async def test_fetch_history_builds_archive_request(monkeypatch):
+def test_fetch_history_builds_archive_request(monkeypatch):
     fake = FakeClient()
     monkeypatch.setattr(historical_climate.httpx, "AsyncClient", lambda timeout: fake)
 
-    result = await historical_climate.fetch_history(-8.83, 13.23, days=365)
+    result = asyncio.run(historical_climate.fetch_history(-8.83, 13.23, days=365))
 
     assert result["daily"]["time"] == ["2026-09-22"]
     assert fake.response.url.endswith("/v1/archive")
@@ -45,22 +46,20 @@ async def test_fetch_history_builds_archive_request(monkeypatch):
     assert fake.response.params["timezone"] == "auto"
 
 
-@pytest.mark.asyncio
-async def test_fetch_history_clamps_days_to_supported_range(monkeypatch):
+def test_fetch_history_clamps_days_to_supported_range(monkeypatch):
     fake = FakeClient()
     monkeypatch.setattr(historical_climate.httpx, "AsyncClient", lambda timeout: fake)
 
-    await historical_climate.fetch_history(0, 0, days=1)
+    asyncio.run(historical_climate.fetch_history(0, 0, days=1))
     first_start = fake.response.params["start_date"]
     first_end = fake.response.params["end_date"]
 
-    await historical_climate.fetch_history(0, 0, days=99999)
+    asyncio.run(historical_climate.fetch_history(0, 0, days=99999)
     second_start = fake.response.params["start_date"]
     second_end = fake.response.params["end_date"]
 
     from datetime import date
 
-    assert first_end == (date.today().replace()).isoformat() if False else first_end
     assert first_start <= first_end
     assert second_start <= second_end
     assert (date.fromisoformat(first_end) - date.fromisoformat(first_start)).days == 29
