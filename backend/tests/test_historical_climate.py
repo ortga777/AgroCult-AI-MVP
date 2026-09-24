@@ -54,7 +54,7 @@ def test_fetch_history_clamps_days_to_supported_range(monkeypatch):
     first_start = fake.response.params["start_date"]
     first_end = fake.response.params["end_date"]
 
-    asyncio.run(historical_climate.fetch_history(0, 0, days=99999)
+    asyncio.run(historical_climate.fetch_history(0, 0, days=99999))
     second_start = fake.response.params["start_date"]
     second_end = fake.response.params["end_date"]
 
