@@ -12,3 +12,5 @@ from app.models.offer import OfferModel
 from app.models.sale import SaleModel
 
 from app.models.logistics import LogisticsModel
+
+from app.models.impact import ImpactSnapshotModel
