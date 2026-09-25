@@ -13,7 +13,7 @@ from app.models.logistics import LogisticsModel
 from app.models.impact import ImpactSnapshotModel
 from app.models.organization import UserModel
 from app.schemas import ImpactSummary, ImpactSnapshot
-from app.services.auth import get_current_user
+from app.api.auth import get_current_user
 
 router=APIRouter(prefix="/impact",tags=["impact"])
 
