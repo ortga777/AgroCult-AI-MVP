@@ -1,12 +1,12 @@
 from datetime import datetime, timezone
-from sqlalchemy import DateTime, Float, String, Text
+from sqlalchemy import DateTime, Float, String, Text, ForeignKey
 from sqlalchemy.orm import Mapped, mapped_column
 from app.models.parcel import Base
 
 class SaleModel(Base):
     __tablename__ = "sales"
-
     id: Mapped[str] = mapped_column(String(32), primary_key=True)
+    organization_id: Mapped[str] = mapped_column(ForeignKey("organizations.id", ondelete="CASCADE"), nullable=False, index=True)
     offer_id: Mapped[str] = mapped_column(String(32), nullable=False, unique=True, index=True)
     quantity_kg: Mapped[float] = mapped_column(Float, nullable=False)
     price_per_kg: Mapped[float] = mapped_column(Float, nullable=False)
