@@ -244,3 +244,26 @@ class ImpactSummary(BaseModel):
 class ImpactSnapshot(ImpactSummary):
     id: str
     created_at: datetime
+
+
+class AuthRegister(BaseModel):
+    email: str = Field(min_length=5, max_length=320)
+    full_name: str = Field(min_length=2, max_length=160)
+    password: str = Field(min_length=8, max_length=128)
+    organization_name: str = Field(min_length=2, max_length=160)
+
+class AuthLogin(BaseModel):
+    email: str = Field(min_length=5, max_length=320)
+    password: str = Field(min_length=1, max_length=128)
+
+class CurrentUser(BaseModel):
+    id: str
+    email: str
+    full_name: str
+    organization_id: str
+    role: str
+
+class AuthToken(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+    user: CurrentUser
