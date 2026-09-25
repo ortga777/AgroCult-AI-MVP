@@ -57,6 +57,63 @@ def test_refresh_alerts_endpoint_generates_persistent_alert(db_session, monkeypa
         db_session.commit()
 
 
+def test_refresh_alerts_deduplicates_and_preserves_read_state(db_session, monkeypatch):
+    from app.api import alerts
+
+    parcel_id = "TEST-ALERT-002"
+    parcel = ParcelModel(
+        id=parcel_id,
+        name="Parcela alert lifecycle",
+        latitude=-8.8383,
+        longitude=13.2344,
+        area_hectares=1.0,
+    )
+    db_session.add(parcel)
+    db_session.commit()
+
+    async def fake_forecast(latitude, longitude):
+        return {
+            "hourly": {
+                "precipitation": [0.0] * 120,
+                "temperature_2m": [30.0] * 120,
+                "wind_speed_10m": [10.0] * 120,
+                "relative_humidity_2m": [60.0] * 120,
+                "et0_fao_evapotranspiration": [1.0] * 120,
+            }
+        }
+
+    monkeypatch.setattr(alerts, "forecast", fake_forecast)
+
+    try:
+        first = asyncio.run(alerts.refresh_alerts(parcel_id, db_session))
+        assert len(first) == 1
+
+        second = asyncio.run(alerts.refresh_alerts(parcel_id, db_session))
+        assert len(second) == 1
+        assert second[0].id == first[0].id
+
+        alert = db_session.get(AlertModel, first[0].id)
+        assert alert is not None
+        alert.status = "read"
+        db_session.commit()
+
+        third = asyncio.run(alerts.refresh_alerts(parcel_id, db_session))
+        assert len(third) == 1
+        assert third[0].id == first[0].id
+        assert third[0].status == "read"
+
+        persisted = (
+            db_session.query(AlertModel)
+            .filter(AlertModel.parcel_id == parcel_id)
+            .all()
+        )
+        assert len(persisted) == 1
+    finally:
+        db_session.query(AlertModel).filter(AlertModel.parcel_id == parcel_id).delete()
+        db_session.query(ParcelModel).filter(ParcelModel.id == parcel_id).delete()
+        db_session.commit()
+
+
 def test_refresh_alerts_endpoint_rejects_unknown_parcel(db_session):
     from app.api import alerts
     from fastapi import HTTPException
