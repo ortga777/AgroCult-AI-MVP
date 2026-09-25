@@ -7,6 +7,9 @@ class ProductionCycleModel(Base):
     __tablename__ = "production_cycles"
 
     id: Mapped[str] = mapped_column(String(32), primary_key=True)
+    organization_id: Mapped[str] = mapped_column(
+        ForeignKey("organizations.id", ondelete="CASCADE"), nullable=False, index=True
+    )
     parcel_id: Mapped[str] = mapped_column(ForeignKey("parcels.id"), nullable=False, index=True)
     producer_id: Mapped[str | None] = mapped_column(ForeignKey("producers.id"), nullable=True, index=True)
     crop: Mapped[str] = mapped_column(String(80), nullable=False)
