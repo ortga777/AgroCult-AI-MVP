@@ -1,94 +1,48 @@
-# AgroCult AI MVP
+# AgroCult
 
-AgroCult AI é o módulo de inteligência agrícola do **Angola Cultiva**: uma plataforma de apoio à decisão que combina dados de parcelas, clima e regras transparentes para produzir sinais de risco e análises de adequação de culturas.
+AgroCult é uma plataforma SaaS de inteligência agrícola para apoiar produtores, organizações e operações agrícolas com dados de parcelas, clima, risco, produção, mercado e logística.
 
-## Estado atual
+## Arquitetura atual
 
-**MVP 0.2 — backend funcional.**
-
-Fluxo implementado:
-
-`parcela → coordenadas → Open-Meteo → dados meteorológicos → Climate Risk Engine → Crop Suitability Engine → API`
-
-A primeira versão usa regras explícitas e auditáveis. Não é um modelo de ML e não emite ordens autónomas de plantio.
-
-## Stack
-
-- Python + FastAPI
-- HTTPX
-- Pydantic Settings
-- PostgreSQL/PostGIS preparado para a próxima fase
+- API FastAPI
+- PostgreSQL + PostGIS
+- worker para tarefas assíncronas e atualização automática de alertas
+- Alembic para migrations
 - React + Vite + TypeScript
-- Open-Meteo para dados meteorológicos de previsão
+- integração com Open-Meteo
+- motor de decisão agrícola baseado em regras auditáveis
 
-## API
+O sistema é desenvolvido com foco em operação real, segurança, observabilidade, isolamento de dados e evolução incremental.
 
-- `GET /health`
-- `GET /api/v1/parcels`
-- `POST /api/v1/parcels`
-- `GET /api/v1/parcels/{id}`
-- `GET /api/v1/parcels/{id}/weather`
-- `GET /api/v1/parcels/{id}/analysis`
-- `GET /api/v1/parcels/{id}/risks`
-- `GET /api/v1/parcels/{id}/suitability`
-- `GET /api/v1/parcels/{id}/climate/history?days=365`
-- `GET /api/v1/parcels/{id}/planting-window?crop=maize&days=365`
+## Execução local
 
-## Exemplo
+1. Copie `.env.example` para `.env`.
+2. Execute `docker compose up --build`.
+3. A API ficará disponível em `http://localhost:8000`.
 
-Criar uma parcela:
+O Compose executa as migrations antes de iniciar a API e o worker.
 
-```json
-{
-  "name": "Parcela piloto",
-  "latitude": -8.8383,
-  "longitude": 13.2344,
-  "area_hectares": 5,
-  "crop": "maize"
-}
-```
-
-Depois consultar `/api/v1/parcels/{id}/analysis`.
-
-## Executar localmente
-
-```bash
-cp .env.example .env
-docker compose up --build
-```
-
-A API ficará em `http://localhost:8000`.
-
-Para desenvolvimento do frontend:
-
-```bash
-cd frontend
-npm install
-npm run dev
-```
-
-## Dados
-
-O MVP consulta o Open-Meteo. A documentação atual do serviço expõe previsão horária por coordenadas, incluindo temperatura, precipitação, vento, humidade e ET₀. citeturn0search1
-
-A arquitetura foi desenhada para adicionar dados históricos/climáticos e outras fontes abertas sem acoplar o motor de decisão a um único fornecedor.
+Para o frontend: `cd frontend && npm install && npm run dev`.
 
 ## Princípios
 
-1. **Dados antes de IA generativa.**
-2. **Regras transparentes antes de ML.**
-3. **Incerteza explícita.**
-4. **Apoio à decisão, não decisão autónoma.**
-5. **Toda análise deve poder ser rastreada até dados e regras.**
+1. Dados antes de IA generativa.
+2. Regras transparentes antes de ML.
+3. Incerteza explícita.
+4. Apoio à decisão, não decisão autónoma.
+5. Toda análise deve poder ser rastreada até dados e regras.
+6. Segurança e isolamento de dados são requisitos de produto.
 
-> Os resultados agrícolas são sinais de apoio à decisão. A validação agronómica e local continua necessária antes de decisões de produção.
+## Evolução SaaS
 
-## Próxima fase
-
-- persistência real em PostgreSQL/PostGIS;
-- histórico climático persistido;
-- janelas de plantio indicativas;
-- alertas persistentes;
-- integração do dashboard com a API;
-- validação com dados agrícolas reais de Angola;
-- modelos ML apenas depois de existir uma base de dados suficiente para treino e avaliação.
+- organizações e multi-tenancy;
+- autenticação e autorização;
+- utilizadores e papéis;
+- isolamento de dados por organização;
+- auditoria;
+- observabilidade;
+- limites de utilização;
+- billing e subscrições;
+- ambientes de staging e produção;
+- backups e recuperação;
+- políticas de segurança e retenção de dados.
