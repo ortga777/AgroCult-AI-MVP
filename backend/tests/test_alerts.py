@@ -32,7 +32,7 @@ def test_refresh_alerts_endpoint_generates_persistent_alert(db_session, monkeypa
                 "temperature_2m": [30.0] * 120,
                 "wind_speed_10m": [10.0] * 120,
                 "relative_humidity_2m": [60.0] * 120,
-                "et0_fao_evapotranspiration": [1.0] * 120,
+                "et0_fao_evapotranspiration": [0.0] * 120,
             }
         }
 
