@@ -67,7 +67,7 @@ def test_production_rejects_cross_tenant_cycle(db_session):
         assert exc.value.status_code == 404
 
         rows = production.list_production(
-            db_session, SimpleNamespace(organization_id=ORG_A)
+            db=db_session, user=SimpleNamespace(organization_id=ORG_A)
         )
         assert all(item.id != production_id for item in rows)
     finally:
