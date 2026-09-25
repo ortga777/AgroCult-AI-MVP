@@ -1,5 +1,7 @@
 from datetime import date
 
+ORG_ID = "ORG-LEGACY"
+
 import pytest
 from sqlalchemy.exc import IntegrityError
 
@@ -9,6 +11,7 @@ from app.models.parcel import ParcelModel
 
 def _create_test_parcel(db, parcel_id):
     parcel = ParcelModel(
+        organization_id=ORG_ID,
         id=parcel_id,
         name="Parcela climate test",
         latitude=-8.8383,
