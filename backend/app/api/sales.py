@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session
 from app.db import get_db
 from app.models.offer import OfferModel
 from app.models.sale import SaleModel
-from app.models.user import UserModel
+from app.models.organization import UserModel
 from app.schemas import Sale, SaleCreate, SaleStatusUpdate
 from app.services.auth import get_current_user
 
