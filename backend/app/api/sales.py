@@ -6,7 +6,7 @@ from app.models.offer import OfferModel
 from app.models.sale import SaleModel
 from app.models.organization import UserModel
 from app.schemas import Sale, SaleCreate, SaleStatusUpdate
-from app.services.auth import get_current_user
+from app.api.auth import get_current_user
 
 router=APIRouter(prefix="/sales",tags=["sales"])
 def to_schema(x):
