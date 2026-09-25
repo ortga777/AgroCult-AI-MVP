@@ -60,7 +60,8 @@ def test_analysis_generates_and_persists_climate_alerts(db_session, monkeypatch)
                 AlertModel.parcel_id == parcel_id
             ).all()
             assert {alert.alert_type for alert in alerts} == {"heat", "wind"}
-            assert all(alert.status == "unread" for alert in alerts)\n            assert all(alert.valid_until is not None for alert in alerts)
+            assert all(alert.status == "unread" for alert in alerts)
+            assert all(alert.valid_until is not None for alert in alerts)
 
             response = client.get(
                 "/api/v1/alerts",
