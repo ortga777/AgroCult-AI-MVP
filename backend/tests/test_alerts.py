@@ -88,9 +88,13 @@ def test_refresh_alerts_deduplicates_and_preserves_read_state(db_session, monkey
         first = asyncio.run(alerts.refresh_alerts(parcel_id, db_session))
         assert len(first) == 1
 
+        first_expiry = first[0].valid_until
+        assert first_expiry is not None
+
         second = asyncio.run(alerts.refresh_alerts(parcel_id, db_session))
         assert len(second) == 1
         assert second[0].id == first[0].id
+        assert second[0].valid_until == first_expiry
 
         alert = db_session.get(AlertModel, first[0].id)
         assert alert is not None
