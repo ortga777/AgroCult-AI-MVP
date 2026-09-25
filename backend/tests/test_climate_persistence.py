@@ -102,6 +102,7 @@ def test_historical_climate_endpoint_updates_existing_day(db_session, monkeypatc
     from app.api import analysis
 
     parcel_id = "TEST-CLIMATE-003"
+    user = SimpleNamespace(organization_id=ORG_ID)
     payloads = [
         {
             "daily": {
@@ -134,10 +135,10 @@ def test_historical_climate_endpoint_updates_existing_day(db_session, monkeypatc
         _create_test_parcel(db_session, parcel_id)
 
         first = __import__("asyncio").run(
-            analysis.parcel_climate_history(parcel_id, 365, db_session, SimpleNamespace(organization_id=ORG_ID))
+            analysis.parcel_climate_history(parcel_id, 365, db_session, user)
         )
         second = __import__("asyncio").run(
-            analysis.parcel_climate_history(parcel_id, 365, db_session)
+            analysis.parcel_climate_history(parcel_id, 365, db_session, user)
         )
 
         assert first[0].precipitation_mm == 2.5
