@@ -1,4 +1,5 @@
 from datetime import date
+from types import SimpleNamespace
 
 ORG_ID = "ORG-LEGACY"
 
@@ -133,7 +134,7 @@ def test_historical_climate_endpoint_updates_existing_day(db_session, monkeypatc
         _create_test_parcel(db_session, parcel_id)
 
         first = __import__("asyncio").run(
-            analysis.parcel_climate_history(parcel_id, 365, db_session)
+            analysis.parcel_climate_history(parcel_id, 365, db_session, SimpleNamespace(organization_id=ORG_ID))
         )
         second = __import__("asyncio").run(
             analysis.parcel_climate_history(parcel_id, 365, db_session)
