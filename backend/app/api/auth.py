@@ -32,7 +32,9 @@ def register(payload: AuthRegister, db: Session = Depends(get_db)):
     org = OrganizationModel(id=f"ORG-{uuid4().hex[:8].upper()}", name=payload.organization_name.strip(), slug=slug)
     user = UserModel(id=f"USR-{uuid4().hex[:8].upper()}", email=email, full_name=payload.full_name.strip(), password_hash=hash_password(payload.password))
     membership = MembershipModel(id=f"MEM-{uuid4().hex[:8].upper()}", organization_id=org.id, user_id=user.id, role="owner")
-    db.add_all([org, user, membership])
+    db.add_all([org, user])
+    db.flush()
+    db.add(membership)
     db.commit()
     return AuthToken(access_token=create_access_token(user.id), user=CurrentUser(id=user.id, email=user.email, full_name=user.full_name, organization_id=org.id, role="owner"))
 
