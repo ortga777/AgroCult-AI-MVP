@@ -93,6 +93,7 @@ def test_operations_are_tenant_scoped(db_session):
     irrigation_id = "TENANT-B-IRR-001"
     buyer_id = "TENANT-B-BUYER-001"
     demand_id = "TENANT-B-DEMAND-001"
+    production_id = "TENANT-B-CYCLE-003"
     offer_id = "TENANT-B-OFFER-001"
     sale_id = "TENANT-B-SALE-001"
     logistics_id = "TENANT-B-LOG-001"
@@ -101,6 +102,7 @@ def test_operations_are_tenant_scoped(db_session):
         IrrigationModel(id=irrigation_id, organization_id=ORG_B, parcel_id=parcel_id, area_served_hectares=1),
         BuyerModel(id=buyer_id, organization_id=ORG_B, name="Tenant B Buyer"),
         MarketDemandModel(id=demand_id, organization_id=ORG_B, buyer_id=buyer_id, crop="maize", quantity_kg=10),
+        ProductionCycleModel(id=production_id, organization_id=ORG_B, parcel_id=parcel_id, crop="maize", area_cultivated_hectares=1, status="harvested", actual_quantity_kg=10),
         OfferModel(id=offer_id, organization_id=ORG_B, demand_id=demand_id, production_id=production_id, quantity_kg=5),
         SaleModel(id=sale_id, organization_id=ORG_B, offer_id=offer_id, quantity_kg=5, price_per_kg=1, total_value=5),
         LogisticsModel(id=logistics_id, organization_id=ORG_B, sale_id=sale_id, quantity_kg=5),
@@ -119,7 +121,7 @@ def test_operations_are_tenant_scoped(db_session):
     finally:
         for model, ident in [
             (ImpactSnapshotModel, snapshot_id), (LogisticsModel, logistics_id), (SaleModel, sale_id),
-            (OfferModel, offer_id), (MarketDemandModel, demand_id), (BuyerModel, buyer_id),
+            (OfferModel, offer_id), (ProductionCycleModel, production_id), (MarketDemandModel, demand_id), (BuyerModel, buyer_id),
             (IrrigationModel, irrigation_id),
         ]:
             db_session.query(model).filter(model.id == ident).delete()
