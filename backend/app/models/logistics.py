@@ -1,12 +1,12 @@
 from datetime import datetime, timezone
-from sqlalchemy import Boolean, DateTime, Float, String
+from sqlalchemy import Boolean, DateTime, Float, String, ForeignKey
 from sqlalchemy.orm import Mapped, mapped_column
 from app.models.parcel import Base
 
 class LogisticsModel(Base):
     __tablename__ = "logistics"
-
     id: Mapped[str] = mapped_column(String(32), primary_key=True)
+    organization_id: Mapped[str] = mapped_column(ForeignKey("organizations.id", ondelete="CASCADE"), nullable=False, index=True)
     sale_id: Mapped[str] = mapped_column(String(32), nullable=False, unique=True, index=True)
     pickup_location: Mapped[str | None] = mapped_column(String(240), nullable=True)
     delivery_location: Mapped[str | None] = mapped_column(String(240), nullable=True)
