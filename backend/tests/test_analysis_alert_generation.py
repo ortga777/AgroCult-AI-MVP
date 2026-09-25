@@ -10,6 +10,7 @@ ORG_ID = "ORG-LEGACY"
 
 def _create_test_parcel(db, parcel_id):
     parcel = ParcelModel(
+        organization_id=ORG_ID,
         id=parcel_id, name="Parcela climate alert test", latitude=-8.8383,
         longitude=13.2344, area_hectares=2.0, crop="maize",
     )
