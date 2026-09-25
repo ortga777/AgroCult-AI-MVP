@@ -19,6 +19,7 @@ def test_refresh_alerts_endpoint_generates_persistent_alert(db_session, monkeypa
 
     parcel_id = "TEST-ALERT-001"
     parcel = ParcelModel(
+        organization_id=ORG_ID,
         id=parcel_id, name="Parcela alert test", latitude=-8.8383,
         longitude=13.2344, area_hectares=1.0,
     )
@@ -53,6 +54,7 @@ def test_refresh_alerts_deduplicates_and_preserves_read_state(db_session, monkey
 
     parcel_id = "TEST-ALERT-002"
     parcel = ParcelModel(
+        organization_id=ORG_ID,
         id=parcel_id, name="Parcela alert lifecycle", latitude=-8.8383,
         longitude=13.2344, area_hectares=1.0,
     )
