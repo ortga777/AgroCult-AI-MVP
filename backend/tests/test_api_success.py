@@ -79,7 +79,7 @@ def test_analysis_endpoint_returns_risks_and_suitability(db_session, monkeypatch
     monkeypatch.setattr(
         analysis,
         "sync_climate_alerts",
-        lambda db, parcel_id, data: None,
+        lambda db, parcel_id, data, organization_id: None,
     )
 
     try:
