@@ -32,9 +32,10 @@ alert_scheduler_task: asyncio.Task | None = None
 def startup():
     global alert_scheduler_task
     init_db()
-    alert_scheduler_task = asyncio.create_task(
-        alert_scheduler(settings.alert_refresh_interval_seconds)
-    )
+    if settings.enable_alert_scheduler:
+        alert_scheduler_task = asyncio.create_task(
+            alert_scheduler(settings.alert_refresh_interval_seconds)
+        )
 
 
 @app.on_event("shutdown")
