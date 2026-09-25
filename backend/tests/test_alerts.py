@@ -78,7 +78,7 @@ def test_refresh_alerts_deduplicates_and_preserves_read_state(db_session, monkey
                 "temperature_2m": [30.0] * 120,
                 "wind_speed_10m": [10.0] * 120,
                 "relative_humidity_2m": [60.0] * 120,
-                "et0_fao_evapotranspiration": [1.0] * 120,
+                "et0_fao_evapotranspiration": [0.0] * 120,
             }
         }
 
