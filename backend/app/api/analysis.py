@@ -53,7 +53,7 @@ async def parcel_weather(parcel_id: str, db: Session = Depends(get_db)):
 async def parcel_analysis(parcel_id: str, db: Session = Depends(get_db)):
     parcel = get_parcel(parcel_id, db)
     data = await forecast(parcel.latitude, parcel.longitude)
-    sync_climate_alerts(db, parcel.id, data)
+    sync_climate_alerts(db, parcel.id, data, parcel.organization_id)
     return Analysis(
         parcel_id=parcel.id,
         source="Open-Meteo + AgroCult transparent rules",
