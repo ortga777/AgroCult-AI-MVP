@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session
 from app.db import get_db
 from app.models.irrigation import IrrigationModel
 from app.models.parcel import ParcelModel
-from app.models.user import UserModel
+from app.models.organization import UserModel
 from app.schemas import Irrigation, IrrigationCreate
 from app.services.auth import get_current_user
 from app.services.water_metrics import water_balance_percent, water_status
