@@ -2,11 +2,14 @@ import asyncio
 
 from app.models.parcel import ParcelModel
 
+ORG_ID = "ORG-LEGACY"
+
 
 def test_run_alert_refresh_cycle_continues_after_parcel_failure(db_session, monkeypatch):
     from app.services import alert_scheduler
 
     first = ParcelModel(
+        organization_id=ORG_ID,
         id="SCHED-001",
         name="Scheduler failure",
         latitude=-8.8,
@@ -14,6 +17,7 @@ def test_run_alert_refresh_cycle_continues_after_parcel_failure(db_session, monk
         area_hectares=1.0,
     )
     second = ParcelModel(
+        organization_id=ORG_ID,
         id="SCHED-002",
         name="Scheduler success",
         latitude=-8.9,
