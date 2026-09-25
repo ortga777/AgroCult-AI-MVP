@@ -1,6 +1,8 @@
 import asyncio
 from datetime import date
 
+ORG_ID = "ORG-LEGACY"
+
 from app.api import analysis
 from app.models.climate import ClimateDailyModel
 from app.models.parcel import ParcelModel
@@ -8,6 +10,7 @@ from app.models.parcel import ParcelModel
 
 def _create_test_parcel(db, parcel_id):
     parcel = ParcelModel(
+        organization_id=ORG_ID,
         id=parcel_id,
         name="Parcela API success test",
         latitude=-8.8383,
