@@ -55,3 +55,14 @@ def test_refresh_alerts_endpoint_generates_persistent_alert(db_session, monkeypa
         db_session.query(AlertModel).filter(AlertModel.parcel_id == parcel_id).delete()
         db_session.query(ParcelModel).filter(ParcelModel.id == parcel_id).delete()
         db_session.commit()
+
+
+def test_refresh_alerts_endpoint_rejects_unknown_parcel(db_session):
+    from app.api import alerts
+    from fastapi import HTTPException
+
+    try:
+        asyncio.run(alerts.refresh_alerts("DOES-NOT-EXIST", db_session))
+        assert False, "expected 404"
+    except HTTPException as exc:
+        assert exc.status_code == 404
