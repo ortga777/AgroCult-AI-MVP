@@ -36,6 +36,7 @@ function App() {
   const [impact, setImpact] = useState<ImpactSummary | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [alertActionError, setAlertActionError] = useState("");
 
   const loadParcelData = async (p: Parcel) => {
     const [a, w, pw, prod] = await Promise.all([
@@ -83,16 +84,27 @@ function App() {
     setSelected(p);
     setLoading(true);
     setError("");
+    setAlertActionError("");
     try { await loadParcelData(p); }
     catch (e) { setError(e instanceof Error ? e.message : "Analysis unavailable"); }
     finally { setLoading(false); }
+  };
+
+  const markAlertRead = async (alertId: string) => {
+    if (!selected) return;
+    setAlertActionError("");
+    try {
+      await api.markAlertRead(alertId);
+      setAlerts(await api.listAlerts(selected.id));
+    } catch (e) {
+      setAlertActionError(e instanceof Error ? e.message : "Unable to update alert status");
+    }
   };
 
   const suitability = analysis?.suitability ?? [];
   const risks = analysis?.risks ?? [];
   const totalArea = useMemo(() => parcels.reduce((s, p) => s + p.area_hectares, 0), [parcels]);
   const totalCultivated = useMemo(() => production.reduce((s, p) => s + p.area_cultivated_hectares, 0), [production]);
-  const latest = weather[0];
   const next24 = weather.slice(0, 24);
   const avgTemp = next24.length ? next24.reduce((s, p) => s + (p.temperature_c ?? 0), 0) / next24.length : null;
   const rain24 = next24.reduce((s, p) => s + (p.precipitation_mm ?? 0), 0);
@@ -113,6 +125,7 @@ function App() {
     const timer = window.setInterval(refreshAlerts, 60000);
     return () => window.clearInterval(timer);
   }, [selected]);
+
   const alertCountByLevel = (level: string) => alerts.filter(a => a.level === level && a.status === "unread").length;
 
   return <div className="app">
@@ -196,10 +209,11 @@ function App() {
         <div id="notification-center" className="card alert-card">
           <div className="card-head"><div><b>NOTIFICATION CENTER</b><span>{selected?.id ?? "—"} · persistent climate alerts</span></div><span className="live-badge">{unreadAlerts.length} UNREAD</span></div>
           <div className="alert-summary"><span>High <b>{alertCountByLevel("high")}</b></span><span>Moderate <b>{alertCountByLevel("moderate")}</b></span><span>Low <b>{alertCountByLevel("low")}</b></span></div>
+          {alertActionError && <div className="error">Alert update issue: {alertActionError}</div>}
           {alerts.slice(0, 5).map(a => <div className={"alert notification " + a.level} key={a.id}>
             <div className="alert-dot"/>
             <div><b>{a.title}</b><span>{a.message}</span><small>{new Date(a.created_at).toLocaleString()}</small></div>
-            {a.status === "unread" ? <button className="read-btn" onClick={async () => { await api.markAlertRead(a.id); setAlerts(await api.listAlerts(selected?.id)); }}>Mark read</button> : <time>read</time>}
+            {a.status === "unread" ? <button className="read-btn" onClick={() => markAlertRead(a.id)}>Mark read</button> : <time>read</time>}
           </div>)}{!alerts.length && !loading && <div className="empty"><Bell size={18}/>No persistent alerts for this parcel.</div>}
         </div>
       </section>
