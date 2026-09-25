@@ -11,7 +11,7 @@ from app.models.market import BuyerModel
 from app.models.sale import SaleModel
 from app.models.logistics import LogisticsModel
 from app.models.impact import ImpactSnapshotModel
-from app.models.user import UserModel
+from app.models.organization import UserModel
 from app.schemas import ImpactSummary, ImpactSnapshot
 from app.services.auth import get_current_user
 
