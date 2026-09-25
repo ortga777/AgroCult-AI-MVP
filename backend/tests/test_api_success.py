@@ -1,5 +1,8 @@
 import asyncio
 from datetime import date
+from types import SimpleNamespace
+
+ORG_ID = "ORG-LEGACY"
 
 from app.api import analysis
 from app.models.climate import ClimateDailyModel
@@ -8,12 +11,8 @@ from app.models.parcel import ParcelModel
 
 def _create_test_parcel(db, parcel_id):
     parcel = ParcelModel(
-        id=parcel_id,
-        name="Parcela API success test",
-        latitude=-8.8383,
-        longitude=13.2344,
-        area_hectares=2.0,
-        crop="maize",
+        organization_id=ORG_ID, id=parcel_id, name="Parcela API success test",
+        latitude=-8.8383, longitude=13.2344, area_hectares=2.0, crop="maize",
     )
     db.add(parcel)
     db.commit()
@@ -21,9 +20,7 @@ def _create_test_parcel(db, parcel_id):
 
 
 def _cleanup(db, parcel_id):
-    db.query(ClimateDailyModel).filter(
-        ClimateDailyModel.parcel_id == parcel_id
-    ).delete()
+    db.query(ClimateDailyModel).filter(ClimateDailyModel.parcel_id == parcel_id).delete()
     db.query(ParcelModel).filter(ParcelModel.id == parcel_id).delete()
     db.commit()
 
@@ -32,10 +29,7 @@ def _forecast_payload():
     return {
         "timezone": "Africa/Luanda",
         "hourly": {
-            "time": [
-                "2026-09-24T08:00",
-                "2026-09-24T09:00",
-            ],
+            "time": ["2026-09-24T08:00", "2026-09-24T09:00"],
             "temperature_2m": [24.0, 25.0],
             "precipitation": [0.0, 0.5],
             "wind_speed_10m": [12.0, 15.0],
@@ -43,6 +37,10 @@ def _forecast_payload():
             "et0_fao_evapotranspiration": [0.4, 0.5],
         },
     }
+
+
+def _test_user():
+    return SimpleNamespace(organization_id=ORG_ID)
 
 
 def test_weather_endpoint_returns_forecast_points(db_session, monkeypatch):
@@ -55,10 +53,7 @@ def test_weather_endpoint_returns_forecast_points(db_session, monkeypatch):
 
     try:
         _create_test_parcel(db_session, parcel_id)
-
-        result = asyncio.run(
-            analysis.parcel_weather(parcel_id, db_session)
-        )
+        result = asyncio.run(analysis.parcel_weather(parcel_id, db_session, _test_user()))
 
         assert result["source"] == "Open-Meteo"
         assert result["timezone"] == "Africa/Luanda"
@@ -77,32 +72,24 @@ def test_analysis_endpoint_returns_risks_and_suitability(db_session, monkeypatch
 
     monkeypatch.setattr(analysis, "forecast", fake_forecast)
     monkeypatch.setattr(
-        analysis,
-        "sync_climate_alerts",
-        lambda db, parcel_id, data: None,
+        analysis, "sync_climate_alerts",
+        lambda db, parcel_id, data, organization_id: None,
     )
 
     try:
         _create_test_parcel(db_session, parcel_id)
-
-        result = asyncio.run(
-            analysis.parcel_analysis(parcel_id, db_session)
-        )
+        result = asyncio.run(analysis.parcel_analysis(parcel_id, db_session, _test_user()))
 
         assert result.parcel_id == parcel_id
         assert result.source.startswith("Open-Meteo")
         assert result.risks == []
         assert len(result.suitability) == 4
-        assert {item.crop for item in result.suitability} == {
-            "maize", "beans", "tomato", "potato"
-        }
+        assert {item.crop for item in result.suitability} == {"maize", "beans", "tomato", "potato"}
     finally:
         _cleanup(db_session, parcel_id)
 
 
-def test_planting_window_endpoint_persists_and_returns_crop_window(
-    db_session, monkeypatch
-):
+def test_planting_window_endpoint_persists_and_returns_crop_window(db_session, monkeypatch):
     parcel_id = "TEST-API-SUCCESS-003"
     history_payload = {
         "daily": {
@@ -122,11 +109,8 @@ def test_planting_window_endpoint_persists_and_returns_crop_window(
 
     try:
         _create_test_parcel(db_session, parcel_id)
-
         result = asyncio.run(
-            analysis.parcel_planting_window(
-                parcel_id, "maize", 365, db_session
-            )
+            analysis.parcel_planting_window(parcel_id, "maize", 365, db_session, _test_user())
         )
 
         assert len(result) == 1
@@ -134,11 +118,8 @@ def test_planting_window_endpoint_persists_and_returns_crop_window(
         assert result[0]["score"] == 100
         assert result[0]["window_start"] == date(2026, 9, 20)
         assert result[0]["window_end"] == date(2026, 9, 21)
-        assert (
-            db_session.query(ClimateDailyModel)
-            .filter(ClimateDailyModel.parcel_id == parcel_id)
-            .count()
-            == 2
-        )
+        assert db_session.query(ClimateDailyModel).filter(
+            ClimateDailyModel.parcel_id == parcel_id
+        ).count() == 2
     finally:
         _cleanup(db_session, parcel_id)

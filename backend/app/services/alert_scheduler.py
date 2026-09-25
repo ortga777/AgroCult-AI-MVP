@@ -12,17 +12,22 @@ logger = logging.getLogger(__name__)
 async def run_alert_refresh_cycle() -> int:
     db = SessionLocal()
     try:
-        parcels = db.query(ParcelModel.id, ParcelModel.latitude, ParcelModel.longitude).all()
+        parcels = db.query(
+            ParcelModel.id,
+            ParcelModel.latitude,
+            ParcelModel.longitude,
+            ParcelModel.organization_id,
+        ).all()
     finally:
         db.close()
 
     refreshed = 0
-    for parcel_id, latitude, longitude in parcels:
+    for parcel_id, latitude, longitude, organization_id in parcels:
         try:
             weather = await forecast(latitude, longitude)
             db = SessionLocal()
             try:
-                sync_climate_alerts(db, parcel_id, weather)
+                sync_climate_alerts(db, parcel_id, weather, organization_id)
                 refreshed += 1
             finally:
                 db.close()

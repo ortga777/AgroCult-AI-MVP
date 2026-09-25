@@ -7,6 +7,7 @@ class AlertModel(Base):
     __tablename__ = "alerts"
 
     id: Mapped[str] = mapped_column(String(32), primary_key=True)
+    organization_id: Mapped[str] = mapped_column(ForeignKey("organizations.id", ondelete="CASCADE"), nullable=False, index=True)
     parcel_id: Mapped[str] = mapped_column(ForeignKey("parcels.id"), nullable=False, index=True)
     alert_type: Mapped[str] = mapped_column(String(50), nullable=False, index=True)
     level: Mapped[str] = mapped_column(String(20), nullable=False, index=True)

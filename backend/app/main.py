@@ -12,6 +12,7 @@ from app.api.market import router as market_router
 from app.api.sales import router as sales_router
 from app.api.logistics import router as logistics_router
 from app.api.impact import router as impact_router
+from app.api.auth import router as auth_router
 from app.db import init_db
 from app.core.config import settings
 from app.services.alert_scheduler import alert_scheduler
@@ -59,3 +60,4 @@ app.include_router(market_router, prefix="/api/v1")
 app.include_router(sales_router, prefix="/api/v1")
 app.include_router(logistics_router, prefix="/api/v1")
 app.include_router(impact_router, prefix="/api/v1")
+app.include_router(auth_router, prefix="/api/v1")

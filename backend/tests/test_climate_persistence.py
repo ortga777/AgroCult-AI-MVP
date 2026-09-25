@@ -1,4 +1,7 @@
 from datetime import date
+from types import SimpleNamespace
+
+ORG_ID = "ORG-LEGACY"
 
 import pytest
 from sqlalchemy.exc import IntegrityError
@@ -9,6 +12,7 @@ from app.models.parcel import ParcelModel
 
 def _create_test_parcel(db, parcel_id):
     parcel = ParcelModel(
+        organization_id=ORG_ID,
         id=parcel_id,
         name="Parcela climate test",
         latitude=-8.8383,
@@ -98,6 +102,7 @@ def test_historical_climate_endpoint_updates_existing_day(db_session, monkeypatc
     from app.api import analysis
 
     parcel_id = "TEST-CLIMATE-003"
+    user = SimpleNamespace(organization_id=ORG_ID)
     payloads = [
         {
             "daily": {
@@ -130,10 +135,10 @@ def test_historical_climate_endpoint_updates_existing_day(db_session, monkeypatc
         _create_test_parcel(db_session, parcel_id)
 
         first = __import__("asyncio").run(
-            analysis.parcel_climate_history(parcel_id, 365, db_session)
+            analysis.parcel_climate_history(parcel_id, 365, db_session, user)
         )
         second = __import__("asyncio").run(
-            analysis.parcel_climate_history(parcel_id, 365, db_session)
+            analysis.parcel_climate_history(parcel_id, 365, db_session, user)
         )
 
         assert first[0].precipitation_mm == 2.5
