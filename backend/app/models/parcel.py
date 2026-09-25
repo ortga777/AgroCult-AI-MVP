@@ -10,6 +10,7 @@ class ParcelModel(Base):
     __tablename__ = "parcels"
     __table_args__ = (Index("ix_parcels_location_gist", "location", postgresql_using="gist"),)
     id: Mapped[str] = mapped_column(String(32), primary_key=True)
+    organization_id: Mapped[str] = mapped_column(ForeignKey("organizations.id", ondelete="CASCADE"), nullable=False, index=True)
     name: Mapped[str] = mapped_column(String(160), nullable=False)
     latitude: Mapped[float] = mapped_column(Float, nullable=False)
     longitude: Mapped[float] = mapped_column(Float, nullable=False)
