@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session
 from app.db import get_db
 from app.models.logistics import LogisticsModel
 from app.models.sale import SaleModel
-from app.models.user import UserModel
+from app.models.organization import UserModel
 from app.schemas import Logistics, LogisticsCreate, LogisticsStatusUpdate
 from app.services.auth import get_current_user
 from app.services.production_metrics import loss_rate_percent
