@@ -5,7 +5,7 @@ from app.db import get_db
 from app.models.market import BuyerModel, MarketDemandModel
 from app.models.offer import OfferModel
 from app.models.production import ProductionCycleModel
-from app.models.user import UserModel
+from app.models.organization import UserModel
 from app.schemas import Buyer, BuyerCreate, MarketDemand, MarketDemandCreate, MarketOffer, MarketOfferCreate, MarketOfferStatusUpdate
 from app.services.auth import get_current_user
 
