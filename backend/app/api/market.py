@@ -7,7 +7,7 @@ from app.models.offer import OfferModel
 from app.models.production import ProductionCycleModel
 from app.models.organization import UserModel
 from app.schemas import Buyer, BuyerCreate, MarketDemand, MarketDemandCreate, MarketOffer, MarketOfferCreate, MarketOfferStatusUpdate
-from app.services.auth import get_current_user
+from app.api.auth import get_current_user
 
 router=APIRouter(prefix="/market",tags=["market"])
 def buyer_schema(x): return Buyer(id=x.id,name=x.name,phone=x.phone,province=x.province,municipality=x.municipality,buyer_type=x.buyer_type,created_at=x.created_at)
