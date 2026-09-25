@@ -39,13 +39,16 @@ def test_run_alert_refresh_cycle_continues_after_parcel_failure(db_session, monk
     monkeypatch.setattr(alert_scheduler, "forecast", fake_forecast)
     monkeypatch.setattr(alert_scheduler, "SessionLocal", lambda: db_session)
 
+    first_id = "SCHED-001"
+    second_id = "SCHED-002"
+
     try:
         refreshed = asyncio.run(alert_scheduler.run_alert_refresh_cycle())
         assert refreshed == 1
         assert calls == [(second_latitude, second_longitude)]
     finally:
         db_session.query(ParcelModel).filter(
-            ParcelModel.id.in_([first.id, second.id])
+            ParcelModel.id.in_([first_id, second_id])
         ).delete(synchronize_session=False)
         db_session.commit()
 
