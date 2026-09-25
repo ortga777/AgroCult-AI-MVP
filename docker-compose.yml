@@ -5,6 +5,17 @@ services:
       - "8000:8000"
     env_file:
       - .env
+    environment:
+      ENABLE_ALERT_SCHEDULER: "false"
+    depends_on:
+      - db
+  alert-worker:
+    build: ./backend
+    command: ["python", "-m", "app.worker"]
+    env_file:
+      - .env
+    environment:
+      ENABLE_ALERT_SCHEDULER: "true"
     depends_on:
       - db
   db:
