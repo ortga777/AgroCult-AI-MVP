@@ -1,3 +1,5 @@
+import asyncio
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.api.parcels import router as parcels_router
@@ -11,6 +13,8 @@ from app.api.sales import router as sales_router
 from app.api.logistics import router as logistics_router
 from app.api.impact import router as impact_router
 from app.db import init_db
+from app.core.config import settings
+from app.services.alert_scheduler import alert_scheduler
 
 app = FastAPI(title="AgroCult AI", version="0.9.0", description="Open-data agricultural decision support for Angola.")
 app.add_middleware(
@@ -21,9 +25,24 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+alert_scheduler_task: asyncio.Task | None = None
+
+
 @app.on_event("startup")
 def startup():
+    global alert_scheduler_task
     init_db()
+    alert_scheduler_task = asyncio.create_task(
+        alert_scheduler(settings.alert_refresh_interval_seconds)
+    )
+
+
+@app.on_event("shutdown")
+def shutdown():
+    global alert_scheduler_task
+    if alert_scheduler_task is not None:
+        alert_scheduler_task.cancel()
+        alert_scheduler_task = None
 
 @app.get("/health")
 def health():
