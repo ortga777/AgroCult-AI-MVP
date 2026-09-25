@@ -37,8 +37,8 @@ def create_alert(
             existing.evidence_json = json.dumps(evidence, ensure_ascii=False)
         existing.message = message
         existing.source = source
-        if valid_until is not None:
-            existing.valid_until = valid_until
+        # Keep the original expiry for an existing occurrence. Background refreshes
+        # must not extend the same alert indefinitely.
         db.commit()
         db.refresh(existing)
         return existing
